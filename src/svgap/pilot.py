@@ -4,7 +4,10 @@ import hashlib
 import json
 import re
 import shutil
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any

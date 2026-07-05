@@ -1,0 +1,22 @@
+schema_version = "1.0"
+candidate_id = "test-vhdl"
+
+[design]
+top = "top"
+sources = ["sync_signal.vhd", "top.vhd"]
+
+[structural]
+backend = "reference-yosys"
+
+[intent]
+clocks = [
+    { name = "clock_a", port = "clk_a" },
+    { name = "clock_b", port = "clk_b" }
+]
+asynchronous_groups = [
+    ["clock_a", "clock_b"]
+]
+resets = []
+crossings = [
+    { source = "*", destination = "*", protocol = "single_bit" }
+]

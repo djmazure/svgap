@@ -33,9 +33,22 @@ class ReferenceYosysBackend:
         build = manifest.path.parent / "build"
         build.mkdir(parents=True, exist_ok=True)
         netlist_path = build / "structural.json"
+        read_commands = []
+        vhdl_files = []
+        for path in manifest.sources:
+            if path.suffix.lower() in (".vhd", ".vhdl"):
+                vhdl_files.append(path)
+            else:
+                read_commands.append(f"read_verilog -sv {yosys_quote(path)}")
+        
+        if vhdl_files:
+            read_commands.insert(0, "plugin -i ghdl")
+            vhdl_paths = " ".join(yosys_quote(p) for p in vhdl_files)
+            read_commands.append(f"ghdl --std=08 {vhdl_paths} -e {manifest.top}")
+
         script = "\n".join(
             [
-                *[f"read_verilog -sv {yosys_quote(path)}" for path in manifest.sources],
+                *read_commands,
                 f"hierarchy -check -top {manifest.top}",
                 "proc",
                 "opt_clean",

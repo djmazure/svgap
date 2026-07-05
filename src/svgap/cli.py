@@ -8,8 +8,11 @@ import json
 import shutil
 import subprocess
 import sys
-import tomllib
-from tempfile import TemporaryDirectory
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
+from collections import defaultdict
 from pathlib import Path
 
 from svgap.backends.registry import BackendError, discover_backends, load_backend
